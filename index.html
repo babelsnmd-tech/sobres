@@ -60,7 +60,7 @@ button.in{display:block;width:100%;margin-top:3px;color:var(--ink)}.ask{backgrou
 details{border-bottom:1px solid var(--line)}summary{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;cursor:pointer;min-height:60px;list-style:none}summary::-webkit-details-marker{display:none}summary small{display:block;color:var(--soft);font-size:14px}summary strong{text-align:right}
 .mini{display:flex;justify-content:space-between;gap:12px;padding:8px 0 8px 12px;font-size:15px}.help ol,.help .dot{padding-left:22px}.help ol li,.help .dot li{border:0;padding:3px 0}.help .dot{list-style:disc}
 .grp{border:1px solid var(--line);border-radius:14px;padding:12px 14px 4px;margin:12px 0}.grp p{margin:0}.gh{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.gh h3{margin:0;font-size:17px}.gh b{white-space:nowrap}
-nav a{font-size:14px}body{padding-bottom:150px}#now{transition:none}
+nav a{font-size:14px;flex:1 1 auto;white-space:nowrap}body{padding-bottom:150px}#now{transition:none}
 nav{padding-bottom:env(safe-area-inset-bottom,0px)}#app,#wait{padding-top:env(safe-area-inset-top,0px)}body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}#wait button{display:block;width:100%;margin-top:10px;min-height:50px}
 </style></head><body>
 <div id="demo" hidden>Cifras inventadas, para probar</div>
@@ -89,7 +89,7 @@ nav{padding-bottom:env(safe-area-inset-bottom,0px)}#app,#wait{padding-top:env(sa
  <h2>Al volver a cobrar</h2><p class="s" id="closing"></p>
  <form class="add" id="newp"><label>Día de cobro<input id="ps" type="date"></label><label>Cobro siguiente<input id="pe" type="date"></label><button class="go wide">Empezar mes nuevo</button></form>
 </section>
-<section id="v-pagos" class="w" hidden><h1>Próximos pagos</h1><p class="s">Seguros, impuestos y otros cargos que no llegan todos los meses.</p><div id="pro"></div><ul id="chg"></ul><p class="s" id="und"></p></section>
+<section id="v-pagos" class="w" hidden><h1>Pagos anuales</h1><p class="s">Seguros, impuestos y suscripciones que se pagan una vez al año. Los que van en dos plazos aparecen dos veces.</p><div id="pro"></div><ul id="chg"></ul><p class="s" id="und"></p></section>
 <section id="v-historico" class="w" hidden><h1>Histórico</h1><p class="s">Se añade un mes cada vez que empezáis uno nuevo.</p><div id="his"></div></section>
 <section id="v-ajustes" class="w" hidden><h1>Ajustes</h1><p><a class="btn" href="#instrucciones">Ver las instrucciones</a></p><p class="s">Los cambios se guardan al salir de cada casilla y valen para todos los meses. Para cambiar solo este mes, hacedlo en Repartir.</p><div id="cfg"></div><h2>Copia de seguridad</h2><p class="s">Los datos están solo en este móvil. <span id="last"></span></p><div class="btns"><button class="go" id="bk" style="flex-basis:100%">Guardar copia</button><button id="ld">Cargar archivo</button><button id="pa">Pegar copia</button></div><input type="file" id="file" accept=".json,application/json,text/plain" hidden></section>
 <section id="v-instrucciones" class="w help" hidden><h1>Instrucciones</h1>
@@ -101,7 +101,7 @@ nav{padding-bottom:env(safe-area-inset-bottom,0px)}#app,#wait{padding-top:env(sa
  <h2>Dónde están los datos</h2><p>Solo en este móvil. Si se borra el icono o se cambia de teléfono, se pierden. Por eso conviene guardar una copia en Ajustes cada mes, después de repartir. No se comparten con otros móviles.</p>
  <h2>Lo que la app no hace</h2><p>No ve vuestras cuentas ni mueve dinero. Los saldos de los sobres no se guardan aquí: el dato bueno es el del banco.</p>
 </section>
-<nav><div><a href="#hoy">Hoy</a><a href="#repartir">Repartir</a><a href="#pagos">Pagos</a><a href="#historico">Histórico</a><a href="#ajustes">Ajustes</a></div></nav>
+<nav><div><a href="#hoy">Hoy</a><a href="#repartir">Repartir</a><a href="#pagos">Pagos anuales</a><a href="#historico">Histórico</a><a href="#ajustes">Ajustes</a></div></nav>
 </div>
 <div id="toast" role="status" hidden><span></span><button hidden>Deshacer</button></div>
 <script>
