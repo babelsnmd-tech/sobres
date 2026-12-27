@@ -91,7 +91,7 @@ nav{padding-bottom:env(safe-area-inset-bottom,0px)}#app,#wait{padding-top:env(sa
 </section>
 <section id="v-pagos" class="w" hidden><h1>Pagos anuales</h1><p class="s">Seguros, impuestos y suscripciones que se pagan una vez al año. Los que van en dos plazos aparecen dos veces.</p><div id="pro"></div><ul id="chg"></ul><p class="s" id="und"></p></section>
 <section id="v-historico" class="w" hidden><h1>Histórico</h1><p class="s">Se añade un mes cada vez que empezáis uno nuevo.</p><div id="his"></div></section>
-<section id="v-ajustes" class="w" hidden><h1>Ajustes</h1><p><a class="btn" href="#instrucciones">Ver las instrucciones</a></p><p class="s">Los cambios se guardan al salir de cada casilla y valen para todos los meses. Para cambiar solo este mes, hacedlo en Repartir.</p><div id="cfg"></div><h2>Copia de seguridad</h2><p class="s">Los datos están solo en este móvil. <span id="last"></span></p><div class="btns"><button class="go" id="bk" style="flex-basis:100%">Guardar copia</button><button id="ld">Cargar archivo</button><button id="pa">Pegar copia</button></div><input type="file" id="file" accept=".json,application/json,text/plain" hidden></section>
+<section id="v-ajustes" class="w" hidden><h1>Ajustes</h1><p><a class="btn" href="#instrucciones">Ver las instrucciones</a></p><p class="s">Los cambios se guardan al salir de cada casilla y valen para todos los meses. Para cambiar solo este mes, hacedlo en Repartir.</p><div id="cfg"></div><h2>Copia de seguridad</h2><p class="s">Los datos están solo en este móvil. <span id="last"></span></p><div class="btns"><button class="go" id="bk" style="flex-basis:100%">Guardar copia</button><button id="ld">Cargar archivo</button><button id="pa">Pegar copia</button></div><p class="s">Versión 5</p><input type="file" id="file" accept=".json,application/json,text/plain" hidden></section>
 <section id="v-instrucciones" class="w help" hidden><h1>Instrucciones</h1>
  <h2>El día de cobro</h2><ol><li>En Repartir, pulsad «Empezar mes nuevo».</li><li>Si sobró dinero de Variables, elegid a dónde va.</li><li>Marcad cada ingreso cuando entre. Lo que aún no ha llegado se cuenta con lo previsto, así que las primeras transferencias pueden hacerse ya.</li><li>Escribid la deuda pendiente.</li><li>Revisad el reparto y cambiad lo que queráis para ese mes.</li><li>Haced las transferencias en el banco y marcadlas aquí.</li></ol>
  <h2>Una vez a la semana</h2><p>En Hoy, escribid el saldo de las cuentas donde tenéis el dinero de Variables, mejor con las transferencias del mes ya hechas. Lo que queda es la suma de esos saldos; hasta la primera revisión se muestra el presupuesto. Un 0 guardado cuenta como revisión: para volver al presupuesto, pulsad «Borrar lo guardado». La barra muestra lo gastado y la raya roja, el día del mes en que se hizo la revisión. Si la barra pasa de la raya, vais demasiado rápido.</p>
@@ -344,7 +344,13 @@ function welcome(ok){const go=ok||inApp||!/iPhone|iPad/.test(navigator.userAgent
  $('waitmsg').textContent=go?'Carga tu archivo para empezar. Todo se guarda solo en este móvil.':'Toca Compartir y elige «Añadir a pantalla de inicio». Después ábrela desde su icono y carga allí tu archivo.'}
 $('here').addEventListener('click',()=>welcome(true));
 navigator.storage?.persist?.().catch(()=>{});
-if(navigator.serviceWorker&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js',{updateViaCache:'none'}).then(g=>document.addEventListener('visibilitychange',()=>document.hidden||g.update().catch(()=>{}))).catch(()=>{});
+// Al llegar una versión nueva se recarga sola, salvo que haya algo escrito sin guardar.
+{const sw=navigator.serviceWorker;if(sw){const had=!!sw.controller;let ready=false;
+ const busy=()=>/INPUT|SELECT/.test(document.activeElement?.tagName)||edit||editing||[...document.querySelectorAll('#cks input,#amt,#note,#xname,#xamt')].some(i=>i.value);
+ const go=()=>{if(ready&&!busy()){ready=false;location.reload()}};
+ sw.addEventListener('controllerchange',()=>{if(had){ready=true;go()}});
+ document.addEventListener('focusout',()=>setTimeout(go,1500));
+ sw.register('sw.js',{updateViaCache:'none'}).then(g=>document.addEventListener('visibilitychange',()=>{if(!document.hidden){go();g.update().catch(()=>{})}})).catch(()=>{})}}
 const draw=()=>render();
 const fail=m=>{$('waitmsg').textContent=m;if(cfg&&cur)toast(m)};
 (async()=>{
