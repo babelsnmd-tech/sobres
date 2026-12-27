@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com">
 <meta name="robots" content="noindex"><meta name="theme-color" media="(prefers-color-scheme:light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#17140d">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <title>Nuestros sobres</title>
@@ -60,11 +60,12 @@ button.in{display:block;width:100%;margin-top:3px;color:var(--ink)}.ask{backgrou
 details{border-bottom:1px solid var(--line)}summary{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;cursor:pointer;min-height:60px;list-style:none}summary::-webkit-details-marker{display:none}summary small{display:block;color:var(--soft);font-size:14px}summary strong{text-align:right}
 .mini{display:flex;justify-content:space-between;gap:12px;padding:8px 0 8px 12px;font-size:15px}.help ol,.help .dot{padding-left:22px}.help ol li,.help .dot li{border:0;padding:3px 0}.help .dot{list-style:disc}
 .grp{border:1px solid var(--line);border-radius:14px;padding:12px 14px 4px;margin:12px 0}.grp p{margin:0}.gh{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.gh h3{margin:0;font-size:17px}.gh b{white-space:nowrap}
+#login label{display:block;margin-top:12px}#login input{width:100%}
 nav a{font-size:14px;flex:1 1 auto;white-space:nowrap}body{padding-bottom:150px}#now{transition:none}
 nav{padding-bottom:env(safe-area-inset-bottom,0px)}#app,#wait{padding-top:env(safe-area-inset-top,0px)}body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}#wait button{display:block;width:100%;margin-top:10px;min-height:50px}
 </style></head><body>
 <div id="demo" hidden>Cifras inventadas, para probar</div>
-<div id="wait" class="w"><h1>Nuestros sobres</h1><p id="waitmsg">Abriendo…</p><div id="start" hidden><button class="go" id="ld0">Cargar archivo</button><button id="pa0">Pegar copia</button></div><button id="here" hidden>Usarla aquí de todos modos</button></div>
+<div id="wait" class="w"><h1>Nuestros sobres</h1><p id="waitmsg">Abriendo…</p><form id="login" hidden><label>Correo<input id="mail" type="email" autocomplete="username" autocapitalize="off" required></label><label>Contraseña<input id="pass" type="password" autocomplete="current-password" required></label><button class="go">Entrar</button><button type="button" id="forgot">He olvidado la contraseña</button></form><button class="go" id="up" hidden>Subir los datos de este móvil</button><div id="start" hidden><button class="go" id="ld0">Cargar archivo</button><button id="pa0">Pegar copia</button></div><button id="here" hidden>Usarla aquí de todos modos</button></div>
 <div id="app" hidden>
 <section id="v-hoy">
  <div class="env"><svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H100L53 37Q50 40 47 37Z"/></svg>
@@ -91,19 +92,20 @@ nav{padding-bottom:env(safe-area-inset-bottom,0px)}#app,#wait{padding-top:env(sa
 </section>
 <section id="v-pagos" class="w" hidden><h1>Pagos anuales</h1><p class="s">Seguros, impuestos y suscripciones que se pagan una vez al año. Los que van en dos plazos aparecen dos veces.</p><div id="pro"></div><ul id="chg"></ul><p class="s" id="und"></p></section>
 <section id="v-historico" class="w" hidden><h1>Histórico</h1><p class="s">Se añade un mes cada vez que empezáis uno nuevo.</p><div id="his"></div></section>
-<section id="v-ajustes" class="w" hidden><h1>Ajustes</h1><p><a class="btn" href="#instrucciones">Ver las instrucciones</a></p><p class="s">Los cambios se guardan al salir de cada casilla y valen para todos los meses. Para cambiar solo este mes, hacedlo en Repartir.</p><div id="cfg"></div><h2>Copia de seguridad</h2><p class="s">Los datos están solo en este móvil. <span id="last"></span></p><div class="btns"><button class="go" id="bk" style="flex-basis:100%">Guardar copia</button><button id="ld">Cargar archivo</button><button id="pa">Pegar copia</button></div><p class="s">Versión 5</p><input type="file" id="file" accept=".json,application/json,text/plain" hidden></section>
+<section id="v-ajustes" class="w" hidden><h1>Ajustes</h1><p><a class="btn" href="#instrucciones">Ver las instrucciones</a></p><p class="s">Los cambios se guardan al salir de cada casilla y valen para todos los meses. Para cambiar solo este mes, hacedlo en Repartir.</p><div id="cfg"></div><h2>Copia de seguridad</h2><p class="s">Cargar una copia sustituye los datos en los dos móviles. <span id="last"></span></p><div class="btns"><button class="go" id="bk" style="flex-basis:100%">Guardar copia</button><button id="ld">Cargar archivo</button><button id="pa">Pegar copia</button></div><h2>Tu sesión</h2><p class="s" id="ses"></p><div class="btns"><button id="out">Cerrar sesión en este móvil</button></div><p class="s">Versión 6</p><input type="file" id="file" accept=".json,application/json,text/plain" hidden></section>
 <section id="v-instrucciones" class="w help" hidden><h1>Instrucciones</h1>
  <h2>El día de cobro</h2><ol><li>En Repartir, pulsad «Empezar mes nuevo».</li><li>Si sobró dinero de Variables, elegid a dónde va.</li><li>Marcad cada ingreso cuando entre. Lo que aún no ha llegado se cuenta con lo previsto, así que las primeras transferencias pueden hacerse ya.</li><li>Escribid la deuda pendiente.</li><li>Revisad el reparto y cambiad lo que queráis para ese mes.</li><li>Haced las transferencias en el banco y marcadlas aquí.</li></ol>
  <h2>Una vez a la semana</h2><p>En Hoy, escribid el saldo de las cuentas donde tenéis el dinero de Variables, mejor con las transferencias del mes ya hechas. Lo que queda es la suma de esos saldos; hasta la primera revisión se muestra el presupuesto. Un 0 guardado cuenta como revisión: para volver al presupuesto, pulsad «Borrar lo guardado». La barra muestra lo gastado y la raya roja, el día del mes en que se hizo la revisión. Si la barra pasa de la raya, vais demasiado rápido.</p>
  <h2>Cómo se reparte</h2><p>Los sobres se llenan por este orden. Si un mes no llega, se quedan cortos los últimos.</p><ol id="order"></ol>
  <h2>Para qué es cada sobre</h2><ul class="dot"><li><b>Prorrateo:</b> seguros, impuestos y derramas. Tiene destino, no es ahorro.</li><li><b>Imprevistos:</b> gastos pequeños que surgen en el mes.</li><li><b>Variables:</b> el día a día, sin supermercado ni gasolina, que van en los gastos fijos.</li><li><b>Vacaciones:</b> viajes.</li><li><b>Colchón:</b> solo para emergencias serias. Empieza a llenarse cuando la deuda está pagada.</li></ul>
  <h2>Qué relación tiene con el Excel</h2><p>El Excel es el plan y la app, el mes a mes. No están conectados: los importes de Ajustes se copiaron del Excel el <span id="xdate"></span>. Si cambia el plan, hay que cambiarlo también en Ajustes o pedírselo a Claude.</p>
- <h2>Dónde están los datos</h2><p>Solo en este móvil. Si se borra el icono o se cambia de teléfono, se pierden. Por eso conviene guardar una copia en Ajustes cada mes, después de repartir. No se comparten con otros móviles.</p>
+ <h2>Dónde están los datos</h2><p>En una base de datos de Google, en Europa, a la que solo entráis vosotros dos con vuestra contraseña. Cada móvil guarda además una copia, así que se puede consultar y apuntar sin conexión: los cambios se suben al volver a tenerla. Empezar un mes y cambiar Ajustes sí necesita conexión.</p><p>Lo que cambia uno lo ve el otro al momento. Si los dos cambiáis lo mismo a la vez, queda el último cambio. Conviene guardar una copia en Ajustes cada mes.</p><p>Si perdéis un móvil, cambiad la contraseña de la app desde el otro: en Ajustes, cerrad la sesión y pulsad «He olvidado la contraseña».</p>
  <h2>Lo que la app no hace</h2><p>No ve vuestras cuentas ni mueve dinero. Los saldos de los sobres no se guardan aquí: el dato bueno es el del banco.</p>
 </section>
 <nav><div><a href="#hoy">Hoy</a><a href="#repartir">Repartir</a><a href="#pagos">Pagos anuales</a><a href="#historico">Histórico</a><a href="#ajustes">Ajustes</a></div></nav>
 </div>
 <div id="toast" role="status" hidden><span></span><button hidden>Deshacer</button></div>
+<script src="nube.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -253,7 +255,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(s.edit){edit=!edit;render()}
  else if(s.reset){const old={...cur.over};await write(()=>per_({over:Object.fromEntries(Object.keys(old).map(k=>[k,null]))}),'Reparto propuesto',()=>per_({over:old}))}
  else if(s.ck){const p=cfg.people.find(p=>p.id===s.ck),bal={};let sum=0;for(const a of p.accts){const i=$('b-'+p.id+'-'+a.id),v=parse(i.value,true);if(v==null){toast(`Escribe el saldo de ${a.name}. Si no hay nada, pon 0.`);i.focus();return}bal[a.id]=v;sum+=v}
-  if(!mvLive){toast('Aún no se ha podido leer lo último guardado. Espera un momento.');return}
   const left=sum,id=pct();if(await write(()=>M(id).set({k:'ck',p:cur.start,who:p.id,bal,left,date:today(),at:Date.now()}),`Guardado: a ${p.name} le quedan ${fmt(left)}`,()=>M(id).delete()))for(const a of p.accts)$('b-'+p.id+'-'+a.id).value=''}
  else if(s.unck){const old=mv.filter(m=>m.k==='ck'&&m.who===s.unck);await write(async()=>{for(const m of old)await M(m.id).delete()},'Saldos de este mes borrados',async()=>{for(const m of old)await M(m.id).set(strip(m))})}
  else if(s.ex){const m=mv.find(m=>m.id===s.ex);if(!m)return;editing=m.id;$('amt').value=inp(m.amount);$('note').value=m.note||'';$('cat').value=m.cat;$('day').value=m.date;$('save').textContent='Guardar cambios';$('del').hidden=$('cancel').hidden=false;$('amt').focus()}
@@ -270,7 +271,7 @@ $('ps').addEventListener('change',()=>{if($('ps').value)$('pe').value=nextPay($(
 let arm=0;
 $('newp').addEventListener('submit',async e=>{e.preventDefault();const a=$('ps').value,z=$('pe').value,b=$('newp').querySelector('button');
  if(!a||!z||a<=cur.start||z<=a){toast('Revisa las fechas: el cobro siguiente va después del día de cobro.');return}
- if(!mvLive){toast('Aún no se ha podido leer lo último guardado. Espera un momento.');return}
+ if(!mvLive){toast('Para esto hace falta conexión. Espera un momento y repítelo.');return}
  if(Date.now()-arm>6000){arm=Date.now();b.textContent='Pulsa otra vez para confirmar';setTimeout(()=>b.textContent='Empezar mes nuevo',6000);return}
  arm=0;const pl=plan(),old=cur.start,sp=cfg.dests.filter(d=>d.kind==='spend'),ck=sp.map(d=>lastCk(d.owner)),ok=ck.every(Boolean),left=Object.fromEntries(sp.map((d,i)=>[d.owner,ck[i]?.left??0])),prevOwed={};
  for(const d of cfg.dests)if(d.kind==='debt'&&cur.debt?.[d.id]!=null)prevOwed[d.id]=Math.max(0,cur.debt[d.id]-mv.reduce((s,m)=>s+(m.k==='tr'&&m.parts?.[d.id]||0),0));
@@ -284,7 +285,7 @@ document.addEventListener('change',async e=>{const k=e.target.dataset?.k;if(!k)r
  if(t==='debt')return void await write(()=>per_({debt:{[id]:a}}),'Guardado');
  if(t==='pro')return void await write(()=>per_({pro:a==null?null:{amount:a,date:today(),at:Date.now()}}),'Guardado');
  if(t==='ov')return void await write(()=>per_({over:{[id]:a}}),a==null?'Vuelve a la propuesta':'Cambiado para este mes');
- if(!cfgLive){toast('Aún no se ha podido leer lo último guardado. Espera un momento.');return}
+ if(!cfgLive){toast('Para esto hace falta conexión. Espera un momento y repítelo.');return}
  const c=JSON.parse(JSON.stringify(cfg));
  if(t==='inc')c.incomes.find(i=>i.id===id).amount=a;else{const d=c.dests.find(d=>d.id===id),st=(d.steps||[]).filter(s=>s.from<=cur.end.slice(0,7)).pop();if(st)st.amount=a;else d.amount=a}
  await write(()=>db.doc('config/main').set(c),'Guardado')});
@@ -293,27 +294,29 @@ function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'hoy',tab=
 addEventListener('hashchange',route);route();
 document.addEventListener('visibilitychange',()=>document.hidden||render());
 
-// Almacén en el propio móvil: un objeto {ruta: documento} con la misma forma de uso que tenía la app.
-const KEY='sobres-datos',copy=o=>JSON.parse(JSON.stringify(o)),subs=new Set();
-const load=()=>JSON.parse(localStorage.getItem(KEY)||'{}');
-const store=o=>localStorage.setItem(KEY,JSON.stringify(o));
+// Los datos viven en Firebase y cada móvil guarda una copia. Aquí se reflejan como {ruta: documento}.
+// Identificadores públicos del proyecto: no dan acceso. Lo que protege los datos son la contraseña y las reglas de Firebase.
+const CONF={apiKey:'AIzaSyD5ErronRRA-8djligImsvfNnSjli0baoY',authDomain:'sobres-3289b.firebaseapp.com',projectId:'sobres-3289b',appId:'1:542946781865:web:07ae7bacff97eef700d7b8'};
+const KEY='sobres-datos',copy=o=>JSON.parse(JSON.stringify(o)),subs=new Set(),datos={},vivo={},pend={};
+const nube=Nube.abrir(CONF,globalThis.EMU);
+const load=()=>Object.assign({},...Object.values(datos));
 const tell=()=>{for(const f of[...subs])f()};
-const change=f=>{const o=load();f(o);store(o);tell()};
-const merge=(a,b)=>{for(const k in b)a[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k])?merge(a[k],b[k]):b[k];return a};
+// Sin conexión el envío queda en cola: no se espera a la respuesta, solo se avisa si se rechaza.
+const send=p=>{p.catch(e=>toast(e.code==='permission-denied'?'No se ha guardado: esta cuenta no tiene permiso.':'No se ha podido guardar. Repítelo.'))};
 const watch=(read,cb)=>{let was;const f=()=>{const v=read(),j=JSON.stringify(v);if(j!==was){was=j;cb(v)}};subs.add(f);setTimeout(()=>{if(subs.has(f))f()});return()=>subs.delete(f)};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 db={
  doc:p=>({id:p.split('/')[1],
-  set:async d=>change(o=>{o[p]=copy(d)}),
-  update:async d=>change(o=>{if(!o[p])throw Error('no existe');merge(o[p],copy(d))}),
-  delete:async()=>change(o=>{delete o[p]}),
-  onSnapshot:f=>watch(()=>load()[p]??null,d=>f({exists:!!d,data:()=>d,metadata:{fromCache:false}}))}),
+  set:async d=>send(nube.poner(p,copy(d))),
+  update:async d=>{if(!load()[p])throw Error('no existe');send(nube.mezclar(p,copy(d)))},
+  delete:async()=>send(nube.quitar(p)),
+  onSnapshot:f=>watch(()=>[load()[p]??null,!!vivo[p.split('/')[0]]],([d,v])=>f({exists:!!d,data:()=>d,metadata:{fromCache:!v}}))}),
  collection:c=>{let keep=()=>true,sort,max=1e9;const q={
   doc:()=>({id:newId()}),
   where(k,_,v){keep=d=>d[k]===v;return q},
   orderBy(k,dir){sort=(a,b)=>(a[1][k]<b[1][k]?-1:1)*(dir==='desc'?-1:1);return q},
   limit(n){max=n;return q},
-  onSnapshot:f=>watch(()=>{const l=Object.entries(load()).filter(([p,d])=>p.startsWith(c+'/')&&keep(d));if(sort)l.sort(sort);return l.slice(0,max)},l=>f({docs:l.map(([p,d])=>({id:p.slice(c.length+1),data:()=>d})),metadata:{fromCache:false}}))};return q}
+  onSnapshot:f=>watch(()=>{const l=Object.entries(load()).filter(([p,d])=>p.startsWith(c+'/')&&keep(d));if(sort)l.sort(sort);return[l.slice(0,max),!!vivo[c]]},([l,v])=>f({docs:l.map(([p,d])=>({id:p.slice(c.length+1),data:()=>d})),metadata:{fromCache:!v}}))};return q}
 };
 // Copias
 const okCfg=c=>c&&['people','incomes','dests','charges','cats'].every(k=>Array.isArray(c[k]));
@@ -324,9 +327,11 @@ function restore(t){let o;try{o=JSON.parse(t)}catch{}
  const was=load(),part=!o.datos&&okCfg(o.config);
  if(!part&&!okAll(o.datos))return say('La copia está incompleta y no se ha cargado.');
  if(part&&!was['config/main'])return say('Carga primero una copia completa.');
- const put=x=>{store(x);edit=false;tell()};
- try{put(part?{...was,'config/main':o.config}:o.datos)}catch{return say('No cabe en la memoria del móvil.')}
- toast(part?'Ajustes actualizados':'Copia cargada',was['config/main']?async()=>put(was):null)}
+ if(!vivo.config||!navigator.onLine)return say('Para cargar una copia hace falta conexión.');
+ if(!part&&was['config/main']&&!confirm('Se sustituirán los datos actuales en los dos móviles por los de esta copia. ¿Continuar?'))return;
+ // Se borra lo que no esté en la copia y se guarda todo en un solo paso.
+ const put=x=>{edit=false;const now=load();return nube.lote({...Object.fromEntries(Object.keys(now).filter(p=>!x[p]).map(p=>[p,null])),...copy(x)})};
+ put(part?{...was,'config/main':o.config}:o.datos).then(()=>toast(part?'Ajustes actualizados':'Copia cargada',was['config/main']?()=>put(was):null),()=>say('No se ha podido cargar la copia. Repítelo.'))}
 async function backup(){const f='nuestros-sobres-'+today()+'.json',file=new File([JSON.stringify({app:'nuestros-sobres',fecha:today(),datos:load()})],f,{type:'application/json'});
  try{if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=f;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
   localStorage.setItem('sobres-copia',today());last();toast('Copia creada')}catch(e){if(e.name!=='AbortError')toast('No se ha podido crear la copia.')}}
@@ -339,28 +344,38 @@ for(const i of['pa','pa0'])$(i).addEventListener('click',paste);
 document.body.append($('file'));
 $('file').addEventListener('change',async e=>{const f=e.target.files[0];if(f)restore(await f.text());e.target.value=''});
 const inApp=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
-// En el iPhone, Safari y el icono guardan los datos por separado: hay que cargarlos ya desde el icono.
-function welcome(ok){const go=ok||inApp||!/iPhone|iPad/.test(navigator.userAgent);$('app').hidden=true;$('wait').hidden=false;$('start').hidden=!go;$('here').hidden=go;
- $('waitmsg').textContent=go?'Carga tu archivo para empezar. Todo se guarda solo en este móvil.':'Toca Compartir y elige «Añadir a pantalla de inicio». Después ábrela desde su icono y carga allí tu archivo.'}
-$('here').addEventListener('click',()=>welcome(true));
+// En el iPhone, Safari y el icono son sitios separados: hay que entrar ya desde el icono.
+let here=inApp||!/iPhone|iPad/.test(navigator.userAgent),user;
+const old=()=>{try{const o=JSON.parse(localStorage.getItem(KEY));return okAll(o)?o:null}catch{return null}};
+function gate(m){const w=!here?'icono':!user?'entrar':'vacio';$('app').hidden=true;$('wait').hidden=false;$('here').hidden=w!=='icono';$('login').hidden=w!=='entrar';$('start').hidden=w!=='vacio';$('up').hidden=w!=='vacio'||!old();
+ $('waitmsg').textContent=m||{icono:'Toca Compartir y elige «Añadir a pantalla de inicio». Después ábrela desde su icono y entra con tu correo.',entrar:'Entra con tu correo y la contraseña de esta app. Solo hace falta una vez en cada móvil.',vacio:'Todavía no hay datos compartidos. Sube los que tengas para empezar.'}[w]}
+const why=e=>/network/.test(e.code)?'No hay conexión. Inténtalo otra vez.':/too-many/.test(e.code)?'Demasiados intentos. Espera unos minutos.':'El correo o la contraseña no son correctos.';
+$('here').addEventListener('click',()=>{here=true;gate()});
+$('login').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter||$('login').querySelector('.go');b.disabled=true;try{await nube.entrar($('mail').value.trim(),$('pass').value);$('pass').value=''}catch(x){gate(why(x))}b.disabled=false});
+$('forgot').addEventListener('click',async()=>{const c=$('mail').value.trim();if(!c){gate('Escribe tu correo y vuelve a pulsar «He olvidado la contraseña».');$('mail').focus();return}try{await nube.olvido(c);gate('Si ese correo tiene acceso, recibirá un mensaje para poner otra contraseña. Mira también en la carpeta de spam.')}catch(x){gate(/network|too-many/.test(x.code)?why(x):'No se ha podido enviar. Revisa el correo.')}});
+$('up').addEventListener('click',async()=>{const o=old();if(!o)return;$('up').disabled=true;try{await nube.lote(o);localStorage.setItem('sobres-antes',JSON.stringify(o));localStorage.removeItem(KEY);toast('Datos subidos')}catch{gate('No se han podido subir. Comprueba la conexión y repítelo.')}$('up').disabled=false});
+$('out').addEventListener('click',async()=>{if(Object.values(pend).some(Boolean)){toast('Hay cambios sin subir. Conéctate y espera un momento.');return}
+ if(!confirm('Se cerrará la sesión y se borrará la copia de este móvil. Los datos compartidos no se tocan.'))return;
+ subs.clear();await nube.salir();for(const k of[KEY,'sobres-antes','sobres-copia'])localStorage.removeItem(k);location.reload()});
 navigator.storage?.persist?.().catch(()=>{});
 // Al llegar una versión nueva se recarga sola, salvo que haya algo escrito sin guardar.
 {const sw=navigator.serviceWorker;if(sw){const had=!!sw.controller;let ready=false;
- const busy=()=>/INPUT|SELECT/.test(document.activeElement?.tagName)||edit||editing||[...document.querySelectorAll('#cks input,#amt,#note,#xname,#xamt')].some(i=>i.value);
+ const busy=()=>/INPUT|SELECT/.test(document.activeElement?.tagName)||edit||editing||[...document.querySelectorAll('#cks input,#amt,#note,#xname,#xamt,#login input')].some(i=>i.value);
  const go=()=>{if(ready&&!busy()){ready=false;location.reload()}};
  sw.addEventListener('controllerchange',()=>{if(had){ready=true;go()}});
  document.addEventListener('focusout',()=>setTimeout(go,1500));
  sw.register('sw.js',{updateViaCache:'none'}).then(g=>document.addEventListener('visibilitychange',()=>{if(!document.hidden){go();g.update().catch(()=>{})}})).catch(()=>{})}}
 const draw=()=>render();
 const fail=m=>{$('waitmsg').textContent=m;if(cfg&&cur)toast(m)};
-(async()=>{
-  const slow=setTimeout(()=>fail('Sin respuesta todavía. Puede que falten los últimos cambios.'),10000);
- const err=()=>{clearTimeout(slow);fail('Se ha perdido la conexión con los datos. Cierra y vuelve a abrir la página.')};
- const empty=()=>{if(cfgLive&&!cfg)welcome()};
- db.doc('config/main').onSnapshot(s=>{if(!s.metadata.fromCache){cfgLive=true;clearTimeout(slow)}cfg=s.exists?s.data():null;empty();draw()},err);
- db.collection('paid').onSnapshot(q=>{paid=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));draw()},err);
+function start(){
+ const slow=setTimeout(()=>fail(cfg?'Sin conexión: se muestra lo último guardado.':'Sin respuesta todavía. Comprueba la conexión.'),8000);
+ const err=e=>{clearTimeout(slow);const m=e.code==='permission-denied'?'Esta cuenta no tiene acceso a los datos.':'Se ha perdido la conexión con los datos. Cierra y vuelve a abrir la app.';if(cfg&&cur)toast(m);else{gate(m);$('start').hidden=$('up').hidden=true}};
+ nube.escuchar((c,d,v,w)=>{datos[c]=d;vivo[c]=v;pend[c]=w;if(Object.values(vivo).every(Boolean)&&Object.keys(vivo).length===4)clearTimeout(slow);
+  $('ses').textContent=`${user.email}. ${Object.values(pend).some(Boolean)?'Hay cambios pendientes de subir.':Object.values(vivo).every(Boolean)?'Todo está guardado y compartido.':'Sin conexión: se muestra lo último guardado.'}`;tell()},err);
+ db.doc('config/main').onSnapshot(s=>{cfgLive=!s.metadata.fromCache;cfg=s.exists?s.data():null;if(cfgLive&&!cfg)gate();else draw()});
+ db.collection('paid').onSnapshot(q=>{paid=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));draw()});
  db.collection('periods').orderBy('start','desc').limit(60).onSnapshot(q=>{per=q.docs.map(d=>d.data());const n=per[0];if(!n)return;const ch=!cur||cur.start!==n.start;cur=n;
-  if(ch){off?.();mv=[];mvLive=false;off=db.collection('moves').where('p','==',n.start).onSnapshot(q=>{mv=q.docs.map(d=>({...d.data(),id:d.id}));if(!q.metadata.fromCache)mvLive=true;draw()},err)}else draw()},err);
-})();
+  if(ch){off?.();mv=[];mvLive=false;off=db.collection('moves').where('p','==',n.start).onSnapshot(q=>{mv=q.docs.map(d=>({...d.data(),id:d.id}));mvLive=!q.metadata.fromCache;draw()})}else draw()})}
+nube.sesion(u=>{const was=user;user=u;if(u&&!was){for(const i of['login','start','up','here'])$(i).hidden=true;$('waitmsg').textContent='Abriendo…';start()}else if(!u){if(was)location.reload();else gate()}});
 }
 </script></body></html>
