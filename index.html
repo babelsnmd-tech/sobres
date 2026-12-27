@@ -71,7 +71,7 @@ nav{padding-bottom:env(safe-area-inset-bottom,0px)}#app,#wait{padding-top:env(sa
  <div class="w"><div class="seg" id="seg" role="group" aria-label="De quién"></div>
  <div class="big" id="left"></div><div class="mid" id="per"></div>
  <div class="bar"><i id="spent"></i><b id="now"></b></div><div class="t"><span id="tspent"></span><span id="tdays"></span></div><p id="say"></p></div></div>
- <div class="w"><h2>Revisión de la semana</h2><p class="s">Escribid el saldo que veis en el banco. Marcad antes en Repartir las transferencias ya hechas: las pendientes se descuentan solas.</p><div id="cks"></div>
+ <div class="w"><h2>Revisión de la semana</h2><p class="s">Escribid el saldo que veis en el banco. Lo que queda es la suma de esas cuentas, tal cual.</p><div id="cks"></div>
  <h2>¿Dónde se va el dinero?</h2><p class="s">Para el mes que queráis apuntarlo todo, por categorías.</p><p><a class="btn" href="#chequeo">Abrir el chequeo de gastos</a></p></div>
 </section>
 <section id="v-chequeo" class="w" hidden><h1>Chequeo de gastos</h1><p class="s">Es opcional. Lo que apuntéis aquí no cambia el dinero que os queda en Hoy.</p>
@@ -94,7 +94,7 @@ nav{padding-bottom:env(safe-area-inset-bottom,0px)}#app,#wait{padding-top:env(sa
 <section id="v-ajustes" class="w" hidden><h1>Ajustes</h1><p><a class="btn" href="#instrucciones">Ver las instrucciones</a></p><p class="s">Los cambios se guardan al salir de cada casilla y valen para todos los meses. Para cambiar solo este mes, hacedlo en Repartir.</p><div id="cfg"></div><h2>Copia de seguridad</h2><p class="s">Los datos están solo en este móvil. <span id="last"></span></p><div class="btns"><button class="go" id="bk" style="flex-basis:100%">Guardar copia</button><button id="ld">Cargar archivo</button><button id="pa">Pegar copia</button></div><input type="file" id="file" accept=".json,application/json,text/plain" hidden></section>
 <section id="v-instrucciones" class="w help" hidden><h1>Instrucciones</h1>
  <h2>El día de cobro</h2><ol><li>En Repartir, pulsad «Empezar mes nuevo».</li><li>Si sobró dinero de Variables, elegid a dónde va.</li><li>Marcad cada ingreso cuando entre. Lo que aún no ha llegado se cuenta con lo previsto, así que las primeras transferencias pueden hacerse ya.</li><li>Escribid la deuda pendiente.</li><li>Revisad el reparto y cambiad lo que queráis para ese mes.</li><li>Haced las transferencias en el banco y marcadlas aquí.</li></ol>
- <h2>Una vez a la semana</h2><p>En Hoy, escribid el saldo de las cuentas donde tenéis el dinero de Variables. La barra muestra lo gastado y la raya roja, el día del mes en que se hizo la revisión. Si la barra pasa de la raya, vais demasiado rápido.</p>
+ <h2>Una vez a la semana</h2><p>En Hoy, escribid el saldo de las cuentas donde tenéis el dinero de Variables, mejor con las transferencias del mes ya hechas. Lo que queda es la suma de esos saldos; hasta la primera revisión se muestra el presupuesto. La barra muestra lo gastado y la raya roja, el día del mes en que se hizo la revisión. Si la barra pasa de la raya, vais demasiado rápido.</p>
  <h2>Cómo se reparte</h2><p>Los sobres se llenan por este orden. Si un mes no llega, se quedan cortos los últimos.</p><ol id="order"></ol>
  <h2>Para qué es cada sobre</h2><ul class="dot"><li><b>Prorrateo:</b> seguros, impuestos y derramas. Tiene destino, no es ahorro.</li><li><b>Imprevistos:</b> gastos pequeños que surgen en el mes.</li><li><b>Variables:</b> el día a día, sin supermercado ni gasolina, que van en los gastos fijos.</li><li><b>Vacaciones:</b> viajes.</li><li><b>Colchón:</b> solo para emergencias serias. Empieza a llenarse cuando la deuda está pagada.</li></ul>
  <h2>Qué relación tiene con el Excel</h2><p>El Excel es el plan y la app, el mes a mes. No están conectados: los importes de Ajustes se copiaron del Excel el <span id="xdate"></span>. Si cambia el plan, hay que cambiarlo también en Ajustes o pedírselo a Claude.</p>
@@ -151,9 +151,10 @@ function plan(){
  return{al,short,total,over,free:left,tr:Object.values(tr),inc,L}
 }
 const did=k=>mv.find(m=>m.k==='tr'&&m.key===k);
-const lastCk=id=>mv.filter(m=>m.k==='ck'&&m.who===id).sort((a,b)=>b.at-a.at)[0];
-// Saldo del banco menos lo que aún tiene que salir, más lo que aún tiene que entrar.
-function pending(id,pl){const inn=cfg.incomes.filter(i=>i.who===id&&!pl.inc[i.id]).reduce((s,i)=>s+i.amount,0),out=pl.tr.filter(x=>x.from===id&&!x.stay).reduce((s,x)=>s+x.amount-(did(x.k)?.amount||0),0)+(cur.leftTo?0:Math.max(0,cur.prevLeft?.[id]||0));return{inn,out}}
+// Lo que queda es la suma de los saldos escritos, sin añadir ni descontar nada.
+const lastCk=id=>{const c=mv.filter(m=>m.k==='ck'&&m.who===id).sort((a,b)=>b.at-a.at)[0];return c&&{...c,left:Object.values(c.bal).reduce((a,b)=>a+b,0)}};
+// Transferencias del mes que aún no están marcadas: solo para avisar.
+const unsent=(id,pl)=>pl.tr.filter(x=>x.from===id&&!x.stay).reduce((s,x)=>s+Math.max(0,x.amount-(did(x.k)?.amount||0)),0);
 
 function toast(t,u){clearTimeout(toast.t);$('toast').hidden=false;$('toast').firstElementChild.textContent=t;$('toast').lastElementChild.hidden=!u;undo=u;toast.t=setTimeout(()=>$('toast').hidden=true,u?8000:4500)}
 async function write(f,ok,u){try{await f();if(ok)toast(ok,u);return true}catch(e){toast(e&&e.code==='invalid_argument'?'No se ha guardado.':'No se ha guardado: el móvil no lo ha permitido. Repítelo.');return false}}
@@ -175,18 +176,18 @@ function render(){
  // Hoy
  paint($('seg'),[['all','Los dos'],...P.map(p=>[p.id,p.name])].map(([i,n])=>`<button data-who="${esc(i)}" aria-pressed="${i===who}">${esc(n)}</button>`).join(''));
  const sel=sps.filter(d=>who==='all'||d.owner===who),chk=sel.filter(d=>lastCk(d.owner)),bud=sel.reduce((s,d)=>s+pl.al[d.id],0),cb=chk.reduce((s,d)=>s+pl.al[d.id],0);
- const have=chk.reduce((s,d)=>s+lastCk(d.owner).left,0),left=bud-cb+have,out=cb-have,at=chk.map(d=>lastCk(d.owner).date).sort()[0];
+ const have=chk.reduce((s,d)=>s+lastCk(d.owner).left,0),left=chk.length?have:bud,out=cb-have,at=chk.map(d=>lastCk(d.owner).date).sort()[0];
  const len=Math.max(1,days(cur.start,cur.end)),idx=d=>Math.min(len,Math.max(1,days(cur.start,d)+1)),gone=idx(at||t),rest=days(t,cur.end);
  $('left').textContent=fmt(left,0);
  $('per').textContent=rest>0?`${rest} ${rest===1?'día':'días'} hasta cobrar`+(left>0?`, ${fmt(Math.floor(left/rest/100)*100,0)} al día`:''):'Ya toca cobrar';
- $('spent').style.width=Math.max(0,Math.min(100,bud?out/bud*100:0))+'%';$('now').style.left=`calc(${Math.min(100,gone/len*100)}% - 2px)`;
- $('tspent').textContent=chk.length?`Gastados ${fmt(Math.max(0,out))} de ${fmt(bud)}`:`Presupuesto: ${fmt(bud)}`;$('tdays').textContent=`Día ${gone} de ${len}`;
+ $('spent').style.width=Math.max(0,Math.min(100,cb?out/cb*100:0))+'%';$('now').style.left=`calc(${Math.min(100,gone/len*100)}% - 2px)`;
+ $('tspent').textContent=chk.length?`Gastados ${fmt(Math.max(0,out))} de ${fmt(cb)}`:`Presupuesto: ${fmt(bud)}`;$('tdays').textContent=`Día ${gone} de ${len}`;
  const proj=out/gone*len,ago=at?days(at,t):0,two=who==='all',miss=sel.filter(d=>!lastCk(d.owner)).map(d=>nm[d.owner]);
- let msg=rest<=0?'Ve a Repartir y empieza el mes nuevo.':!chk.length?'Sin revisar todavía: es lo previsto para el mes.':out<0?'Hay más dinero del previsto. Mira si falta marcar algo en Repartir.':have<0?`${two?'Os habéis':'Se ha'} pasado ${fmt(-have)}. Lo que se gaste ahora sale de otro sobre.`:gone<4?'Aún es pronto para saber el ritmo.':proj>cb*1.03?`Toca apretarse: a este ritmo faltarían ${fmt(Math.round((proj-cb)/100)*100)}.`:`Buen ritmo: así sobrarían ${fmt(Math.max(0,Math.round((cb-proj)/100)*100))}.`;
+ let msg=rest<=0?'Ve a Repartir y empieza el mes nuevo.':!chk.length?'Sin revisar todavía: es lo previsto para el mes.':out<0?`Hay ${fmt(-out)} más que el presupuesto de ${fmt(cb)}.`+(sel.some(d=>unsent(d.owner,pl))?' Quizá falte alguna transferencia por hacer o por marcar en Repartir.':''):have<0?`${two?'Os habéis':'Se ha'} pasado ${fmt(-have)}. Lo que se gaste ahora sale de otro sobre.`:gone<4?'Aún es pronto para saber el ritmo.':proj>cb*1.03?`Toca apretarse: a este ritmo faltarían ${fmt(Math.round((proj-cb)/100)*100)}.`:`Buen ritmo: así sobrarían ${fmt(Math.max(0,Math.round((cb-proj)/100)*100))}.`;
  if(chk.length&&rest>0)msg+=(miss.length?` Falta revisar lo de ${miss.join(' y ')}.`:'')+(ago>7?` La última revisión es de hace ${ago} días.`:'');
  $('say').textContent=msg;
- paint($('cks'),P.map(p=>{const c=lastCk(p.id),pe=pending(p.id,pl),n=[pe.out?`${fmt(Math.abs(pe.out))} ${pe.out>0?'por transferir':'transferidos de más'}`:'',pe.inn?`${fmt(pe.inn)} por cobrar`:''].filter(Boolean).join(' y ');
-  return`<div class="ck-p"><h3>${esc(p.name)}</h3><div class="grid">${p.accts.map(a=>`<label>Saldo en ${esc(a.name)}<input id="b-${esc(p.id)}-${esc(a.id)}" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>`).join('')}</div><p class="s">${n?`Se tendrá en cuenta: ${n}. `:''}${c?`Última: ${esc(nice(c.date))}, quedaban ${fmt(c.left)}.`:'Sin revisar este mes.'}</p><button class="go" data-ck="${esc(p.id)}">Guardar saldo de ${esc(p.name)}</button></div>`}).join(''));
+ paint($('cks'),P.map(p=>{const c=lastCk(p.id),n=unsent(p.id,pl);
+  return`<div class="ck-p"><h3>${esc(p.name)}</h3><div class="grid">${p.accts.map(a=>`<label>Saldo en ${esc(a.name)}<input id="b-${esc(p.id)}-${esc(a.id)}" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>`).join('')}</div><p class="s">${n?`En Repartir hay ${fmt(n)} sin marcar como transferidos. Si siguen en la cuenta, no son para gastar. `:''}${c?`Última: ${esc(nice(c.date))}, ${fmt(c.left)}.`:'Sin revisar este mes.'}</p><button class="go" data-ck="${esc(p.id)}">Guardar saldo de ${esc(p.name)}</button></div>`}).join(''));
  // Chequeo
  const co=cfg.cats.map(c=>`<option>${esc(c.name)}</option>`).join('');if($('cat')._l!==co){const v=$('cat').value;$('cat').innerHTML=co;$('cat')._l=co;if(v)$('cat').value=v}
  const ex=mv.filter(m=>m.k==='ex').sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at),by={};for(const m of ex)by[m.cat]=(by[m.cat]||0)+m.amount;
@@ -253,7 +254,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(s.reset){const old={...cur.over};await write(()=>per_({over:Object.fromEntries(Object.keys(old).map(k=>[k,null]))}),'Reparto propuesto',()=>per_({over:old}))}
  else if(s.ck){const p=cfg.people.find(p=>p.id===s.ck),bal={};let sum=0;for(const a of p.accts){const i=$('b-'+p.id+'-'+a.id),v=parse(i.value,true);if(v==null){toast(`Escribe el saldo de ${a.name}. Si no hay nada, pon 0.`);i.focus();return}bal[a.id]=v;sum+=v}
   if(!mvLive){toast('Aún no se ha podido leer lo último guardado. Espera un momento.');return}
-  const pe=pending(p.id,plan()),left=sum+pe.inn-pe.out,id=pct();if(await write(()=>M(id).set({k:'ck',p:cur.start,who:p.id,bal,left,date:today(),at:Date.now()}),`Guardado: a ${p.name} le quedan ${fmt(left)}`,()=>M(id).delete()))for(const a of p.accts)$('b-'+p.id+'-'+a.id).value=''}
+  const left=sum,id=pct();if(await write(()=>M(id).set({k:'ck',p:cur.start,who:p.id,bal,left,date:today(),at:Date.now()}),`Guardado: a ${p.name} le quedan ${fmt(left)}`,()=>M(id).delete()))for(const a of p.accts)$('b-'+p.id+'-'+a.id).value=''}
  else if(s.ex){const m=mv.find(m=>m.id===s.ex);if(!m)return;editing=m.id;$('amt').value=inp(m.amount);$('note').value=m.note||'';$('cat').value=m.cat;$('day').value=m.date;$('save').textContent='Guardar cambios';$('del').hidden=$('cancel').hidden=false;$('amt').focus()}
  else if(s.in){const a=parse($('in-'+s.in).value),i=cfg.incomes.find(i=>i.id===s.in);if(a==null){toast('Escribe un importe válido.');return}const id='in~'+cur.start+'~'+i.id;await write(()=>M(id).set({k:'in',p:cur.start,inc:i.id,amount:a,date:today()}),'Ingreso anotado',()=>M(id).delete())}
  else if(s.unin){const m=mv.find(m=>m.id===s.unin);m&&await write(()=>M(m.id).delete(),'Ingreso desmarcado',()=>M(m.id).set(strip(m)))}
