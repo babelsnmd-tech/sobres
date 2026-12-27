@@ -345,7 +345,7 @@ document.body.append($('file'));
 $('file').addEventListener('change',async e=>{const f=e.target.files[0];if(f)restore(await f.text());e.target.value=''});
 const inApp=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
 // En el iPhone, Safari y el icono son sitios separados: hay que entrar ya desde el icono.
-let here=inApp||!/iPhone|iPad/.test(navigator.userAgent),user;
+let here=inApp||!/iPhone|iPad/.test(navigator.userAgent),user,leaving=false;
 const old=()=>{try{const o=JSON.parse(localStorage.getItem(KEY));return okAll(o)?o:null}catch{return null}};
 function gate(m){const w=!here?'icono':!user?'entrar':'vacio';$('app').hidden=true;$('wait').hidden=false;$('here').hidden=w!=='icono';$('login').hidden=w!=='entrar';$('start').hidden=w!=='vacio';$('up').hidden=w!=='vacio'||!old();
  $('waitmsg').textContent=m||{icono:'Toca Compartir y elige «Añadir a pantalla de inicio». Después ábrela desde su icono y entra con tu correo.',entrar:'Entra con tu correo y la contraseña de esta app. Solo hace falta una vez en cada móvil.',vacio:'Todavía no hay datos compartidos. Sube los que tengas para empezar.'}[w]}
@@ -356,7 +356,7 @@ $('forgot').addEventListener('click',async()=>{const c=$('mail').value.trim();if
 $('up').addEventListener('click',async()=>{const o=old();if(!o)return;$('up').disabled=true;try{await nube.lote(o);localStorage.setItem('sobres-antes',JSON.stringify(o));localStorage.removeItem(KEY);toast('Datos subidos')}catch{gate('No se han podido subir. Comprueba la conexión y repítelo.')}$('up').disabled=false});
 $('out').addEventListener('click',async()=>{if(Object.values(pend).some(Boolean)){toast('Hay cambios sin subir. Conéctate y espera un momento.');return}
  if(!confirm('Se cerrará la sesión y se borrará la copia de este móvil. Los datos compartidos no se tocan.'))return;
- subs.clear();await nube.salir();for(const k of[KEY,'sobres-antes','sobres-copia'])localStorage.removeItem(k);location.reload()});
+ leaving=true;subs.clear();await nube.salir().catch(()=>{});for(const k of[KEY,'sobres-antes','sobres-copia'])localStorage.removeItem(k);location.reload()});
 navigator.storage?.persist?.().catch(()=>{});
 // Al llegar una versión nueva se recarga sola, salvo que haya algo escrito sin guardar.
 {const sw=navigator.serviceWorker;if(sw){const had=!!sw.controller;let ready=false;
@@ -376,6 +376,6 @@ function start(){
  db.collection('paid').onSnapshot(q=>{paid=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));draw()});
  db.collection('periods').orderBy('start','desc').limit(60).onSnapshot(q=>{per=q.docs.map(d=>d.data());const n=per[0];if(!n)return;const ch=!cur||cur.start!==n.start;cur=n;
   if(ch){off?.();mv=[];mvLive=false;off=db.collection('moves').where('p','==',n.start).onSnapshot(q=>{mv=q.docs.map(d=>({...d.data(),id:d.id}));mvLive=!q.metadata.fromCache;draw()})}else draw()})}
-nube.sesion(u=>{const was=user;user=u;if(u&&!was){for(const i of['login','start','up','here'])$(i).hidden=true;$('waitmsg').textContent='Abriendo…';start()}else if(!u){if(was)location.reload();else gate()}});
+nube.sesion(u=>{const was=user;user=u;if(u&&!was){for(const i of['login','start','up','here'])$(i).hidden=true;$('waitmsg').textContent='Abriendo…';start()}else if(!u&&!leaving){if(was)location.reload();else gate()}});
 }
 </script></body></html>
